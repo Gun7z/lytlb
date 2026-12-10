@@ -1,1 +1,23 @@
+-- SMC洛亚提政务系统模组 · 云端同步表
+-- 用法：Supabase 控制台 → SQL Editor → 新建查询 → 整份粘贴 → Run
+-- 只需要执行一次。执行后所有装了模组的玩家会自动同步委托和名册。
+
+create table if not exists public.loyatigov_state (
+  id text primary key,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  updated_by text
+);
+
+alter table public.loyatigov_state enable row level security;
+
+-- 模组没有登录流程，用的是 anon key，所以读写都对 anon 开放
+drop policy if exists lg_read on public.loyatigov_state;
+create policy lg_read on public.loyatigov_state for select using (true);
+
+drop policy if exists lg_write on public.loyatigov_state;
+create policy lg_write on public.loyatigov_state
+  for all using (true) with check (true);
+
+grant select, insert, update on public.loyatigov_state to anon, authenticated;
 
